@@ -1,0 +1,4 @@
+.firma-pad{margin-top:14px}
+.firma-pad canvas{display:block;width:min(100%,520px);height:auto;aspect-ratio:520/176;background:white;border:1px solid #8796aa;border-radius:8px;touch-action:none;cursor:crosshair}
+.firma-pad button{margin-top:7px;background:#fffdfa;color:#102543;border:1px solid #8796aa;font-size:.9rem;padding:6px 11px}
+.firma-pad [role=alert]{color:#991b1b}

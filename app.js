@@ -6,6 +6,7 @@ const status = byId("status");
 const receipt = byId("receipt");
 const preview = !config.supabaseUrl || !config.publishableKey;
 const waiverVersion = "rav-vbs-2027-v1";
+const signaturePads = new Map();
 let pendingRegistration;
 
 function field(parent, name, caption, { type = "text", options, required = true, ...attributes } = {}) {
@@ -92,7 +93,8 @@ function signature(parent, name, includeDate = true) {
   const grid = document.createElement("div");
   grid.className = "grid";
   parent.append(grid);
-  field(grid, name + "Signature", "Firma (escriba su nombre completo) / Signature (type your full name)");
+  field(grid, name + "Signature", "Nombre del firmante / Signer full name");
+  signaturePads.set(name + "SignatureImage", window.createVbsSignaturePad(parent));
   if (includeDate) {
     const { input } = field(grid, name + "Date", "Fecha / Date", { type: "date" });
     input.defaultValue = localDate();
@@ -181,6 +183,13 @@ form.addEventListener("submit", async (event) => {
     form.elements[incomplete[0]].focus();
     return;
   }
+  for (const [key, pad] of signaturePads) {
+    if (!pad.hasSignature()) {
+      pad.focus();
+      return;
+    }
+    data[key] = pad.image();
+  }
   data.waiverVersion = waiverVersion;
   const serialized = JSON.stringify(data);
   try {
@@ -208,6 +217,7 @@ window.addEventListener("afterprint", () => document.body.classList.remove("prin
 
 byId("again").addEventListener("click", () => {
   form.reset();
+  for (const pad of signaturePads.values()) pad.clear();
   for (const [name] of medical) form.elements[name][0].closest("fieldset").dispatchEvent(new Event("change"));
   guardianName.dispatchEvent(new Event("input"));
   pendingRegistration = undefined;

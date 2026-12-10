@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Registro privado | RAV VBS 2027</title>
+<link rel="stylesheet" href="admin.css">
+<script src="config.js" defer></script>
+<script src="admin.js" defer></script>
+</head>
+<body>
+<header><a href="index.html">Ríos de Agua Viva</a><span>VBS 2027</span></header>
+<main>
+<h1>Registros de VBS</h1>
+<p id="status" role="status" aria-live="polite"></p>
+<form id="login">
+  <label>Correo <input name="email" type="email" autocomplete="username" required></label>
+  <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+  <button type="submit">Iniciar sesión</button>
+</form>
+<div id="panel" hidden>
+  <div class="toolbar">
+    <form id="search">
+      <label>Nombre del niño <input name="name" type="search" maxlength="150"></label>
+      <button type="submit">Buscar</button>
+    </form>
+    <button id="logout" type="button">Cerrar sesión</button>
+  </div>
+  <div id="results"></div>
+  <nav id="pages" aria-label="Páginas de registros">
+    <button id="prev" type="button">Anterior</button>
+    <span id="page"></span>
+    <button id="next" type="button">Siguiente</button>
+  </nav>
+</div>
+<section id="detail" hidden tabindex="-1">
+  <div class="toolbar">
+    <button id="closeDetail" type="button">Cerrar formulario</button>
+    <button id="print" type="button">Imprimir o guardar como PDF</button>
+  </div>
+  <div id="record"></div>
+</section>
+</main>
+</body>
+</html>
