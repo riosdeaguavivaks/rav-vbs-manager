@@ -1,0 +1,26 @@
+VBS 2027 · Pantalla de entrada y salida
+
+Instalación
+1. En el proyecto de Supabase de VBS, abre SQL Editor y ejecuta vbs-asistencia.sql.
+   Este archivo usa las tablas de registro y de administradores que ya instalaste
+   con supabase.sql y admin.sql.
+2. Copia admin.html, admin.js y admin.css a la raíz del sitio de VBS.
+   Conserva el config.js publicado y abre admin.html en el sitio.
+3. Inicia sesión con una cuenta autorizada y selecciona una opción del menú inicial.
+
+Operación
+1. Conecta el lector USB en modo teclado. Configúralo para que envíe Enter al
+   terminar de escanear. También puedes pulsar Procesar después de una lectura.
+2. Elige Registrar entrada, Registrar salida o Abrir hoja de registración con QR.
+   Volver al menú permite cambiar de modo o buscar registros por nombre.
+3. Escanea el mismo QR del reverso en cualquiera de las tres opciones.
+   La pantalla muestra las horas de Kansas City. Si escaneas dos veces para
+   la misma acción el mismo día, se conserva la primera hora.
+4. Si el registro indica alergia, medicamentos o condición médica, la pantalla
+   muestra una alerta roja y la computadora emite dos tonos. Activa su sonido.
+   La hoja de registración muestra los detalles al personal autorizado.
+
+Prueba inicial
+Usa un registro ficticio guardado en Supabase con una alergia. Escanea una
+entrada, repítela, escanea una salida y abre la hoja. Verifica ambas horas,
+el doble tono, la alerta visual y que repetir la entrada conserve su hora.

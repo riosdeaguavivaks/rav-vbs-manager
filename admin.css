@@ -7,7 +7,7 @@ header a{color:inherit}
 main{max-width:880px;margin:auto;padding:20px}
 form, .toolbar, nav{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
 label{display:grid;gap:5px}
-input,button{font:inherit;border-radius:7px;padding:8px 11px;border:1px solid #8493a7}
+input,button,select{font:inherit;border-radius:7px;padding:8px 11px;border:1px solid #8493a7}
 button{background:#102543;color:white;cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid #ab672c;outline-offset:3px}
@@ -28,3 +28,13 @@ header,h1,#status,#login,#panel,#detail .toolbar{display:none!important}
 main,#detail{margin:0;padding:0;max-width:none}
 #record section{break-inside:avoid}
 }
+
+.scanner{background:white;border:1px solid #c7c2b6;border-radius:10px;padding:16px;margin-top:16px}
+.scanner h2{margin:0 0 12px}
+#scanResult:empty{display:none}
+#scanAlert{background:#8c210d;color:white;border-radius:7px;font-weight:700;padding:12px;margin-bottom:0}
+#recordsView{margin-top:16px}
+.work-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+.work-options button{min-height:64px;text-align:left;font-weight:650}
+.work-options button[data-mode="entry"]{background:#215f48}
+#scanResult{font-size:1.15rem;font-weight:650}

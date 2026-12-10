@@ -14,26 +14,50 @@
 <header><a href="index.html">Ríos de Agua Viva</a><span>VBS 2027</span></header>
 <main>
 <h1>Registros de VBS</h1>
-<p id="status" role="status" aria-live="polite">Si el acceso está desactivado, extrae todo el ZIP y abre admin.html desde la carpeta extraída.</p>
-<form id="login" method="post">
-  <label>Correo <input id="login-email" type="email" disabled autocomplete="username" required></label>
-  <label>Contraseña <input id="login-password" type="password" disabled autocomplete="current-password" required></label>
-  <button id="login-submit" type="submit" disabled>Iniciar sesión</button>
+<p id="status" role="status" aria-live="polite"></p>
+<form id="login">
+  <label>Correo <input name="email" type="email" autocomplete="username" required></label>
+  <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+  <button type="submit">Iniciar sesión</button>
 </form>
 <div id="panel" hidden>
   <div class="toolbar">
-    <form id="search">
-      <label>Nombre del niño <input name="name" type="search" maxlength="150"></label>
-      <button type="submit">Buscar</button>
-    </form>
+    <button id="showMenu" type="button" hidden>Volver al menú</button>
     <button id="logout" type="button">Cerrar sesión</button>
   </div>
+  <section id="workMenu" aria-labelledby="workMenuTitle">
+    <h2 id="workMenuTitle">¿Cómo quieres trabajar?</h2>
+    <div class="work-options">
+      <button type="button" data-mode="entry">Registrar entrada</button>
+      <button type="button" data-mode="exit">Registrar salida</button>
+      <button type="button" data-mode="record">Abrir hoja de registración con QR</button>
+      <button type="button" data-mode="search">Buscar registros por nombre</button>
+    </div>
+  </section>
+  <section class="scanner" aria-labelledby="scannerTitle" hidden>
+    <h2 id="scannerTitle">Escáner de gafetes</h2>
+    <form id="scanForm">
+      <label>Código del gafete
+        <input id="scanCode" autocomplete="off" autocapitalize="off" spellcheck="false"
+          maxlength="64" placeholder="Escanea el QR" required>
+      </label>
+      <button id="scanSubmit" type="submit">Procesar</button>
+    </form>
+    <p id="scanResult" role="status"></p>
+    <p id="scanAlert" role="alert" hidden></p>
+  </section>
+  <section id="recordsView" hidden>
+  <form id="search">
+    <label>Nombre del niño <input name="name" type="search" maxlength="150"></label>
+    <button type="submit">Buscar</button>
+  </form>
   <div id="results"></div>
   <nav id="pages" aria-label="Páginas de registros">
     <button id="prev" type="button">Anterior</button>
     <span id="page"></span>
     <button id="next" type="button">Siguiente</button>
   </nav>
+  </section>
 </div>
 <section id="detail" hidden tabindex="-1">
   <div class="toolbar">

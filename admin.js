@@ -1,9 +1,23 @@
 const byId = (id) => document.getElementById(id);
 const login = byId("login");
-const loginEmail = byId("login-email");
-const loginPassword = byId("login-password");
-const loginSubmit = byId("login-submit");
 const search = byId("search");
+const scanForm = byId("scanForm");
+const workMenu = byId("workMenu");
+const showMenu = byId("showMenu");
+const workOptions = [...workMenu.querySelectorAll("[data-mode]")];
+const scanTitles = {
+  entry: "Registrar entrada",
+  exit: "Registrar salida",
+  record: "Abrir hoja de registración con QR"
+};
+let workMode = "";
+const scanCode = byId("scanCode");
+const scanSubmit = byId("scanSubmit");
+const scanResult = byId("scanResult");
+const scanAlert = byId("scanAlert");
+const badgePattern = /^RAV-VBS-2027:([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i;
+let scannerAudio;
+let scanPending = false;
 const status = byId("status");
 const config = window.RAV_VBS;
 const signaturePattern = /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/;
@@ -48,6 +62,8 @@ function resetSession(message = "") {
   clearTimeout(expiration);
   login.reset();
   search.reset();
+  scanForm.reset();
+  setWorkMode("");
   login.hidden = false;
   byId("panel").hidden = true;
   byId("results").replaceChildren();
@@ -98,7 +114,8 @@ async function listPage(index) {
 
 login.addEventListener("submit", async (event) => {
   event.preventDefault();
-  loginSubmit.disabled = true;
+  const button = login.querySelector("button");
+  button.disabled = true;
   try {
     if (!config?.supabaseUrl || !config.publishableKey) {
       status.textContent = "Falta la configuración de Supabase en config.js.";
@@ -106,23 +123,23 @@ login.addEventListener("submit", async (event) => {
     }
     status.textContent = "Verificando acceso…";
     const session = await call("/auth/v1/token?grant_type=password", {
-      email: loginEmail.value.trim(),
-      password: loginPassword.value
+      email: login.elements.email.value.trim(),
+      password: login.elements.password.value
     });
     token = session.access_token;
     expiration = setTimeout(() => resetSession("Vuelve a iniciar sesión."), Math.max(0, session.expires_in - 10) * 1000);
     if (await listPage(0)) {
       login.hidden = true;
       byId("panel").hidden = false;
-      search.elements.name.focus();
+      workOptions[0].focus();
     } else if (token) {
       resetSession("No se pudo abrir el panel. Intenta de nuevo.");
     }
   } catch {
     resetSession("No se pudo iniciar sesión. Revisa el correo y la contraseña.");
   } finally {
-    loginPassword.value = "";
-    loginSubmit.disabled = false;
+    login.elements.password.value = "";
+    button.disabled = false;
   }
 });
 
@@ -139,7 +156,10 @@ byId("logout").addEventListener("click", () => {
   end.catch(() => {});
 });
 window.addEventListener("pagehide", () => resetSession());
-byId("closeDetail").addEventListener("click", closeDetail);
+byId("closeDetail").addEventListener("click", () => {
+  closeDetail();
+  if (scanTitles[workMode]) scanCode.focus();
+});
 byId("print").addEventListener("click", () => window.print());
 
 function formatTime(value) {
@@ -240,11 +260,129 @@ async function openRecord(id) {
   }
 }
 
-if (config?.supabaseUrl && config.publishableKey) {
-  loginEmail.disabled = false;
-  loginPassword.disabled = false;
-  loginSubmit.disabled = false;
+function setWorkMode(mode) {
+  requestNumber++;
   status.textContent = "";
-} else {
-  status.textContent = "Falta config.js o la conexión a Supabase. Abre admin.html desde la carpeta extraída.";
+  workMode = mode;
+  workMenu.hidden = Boolean(mode);
+  showMenu.hidden = !mode;
+  byId("recordsView").hidden = mode !== "search";
+  scanForm.closest(".scanner").hidden = !scanTitles[mode];
+  closeDetail();
+  clearScanMessage();
+  scanCode.value = "";
 }
+
+showMenu.addEventListener("click", () => {
+  setWorkMode("");
+  workOptions[0].focus();
+});
+
+for (const option of workOptions) {
+  option.addEventListener("click", () => {
+    const mode = option.dataset.mode;
+    setWorkMode(mode);
+    if (mode === "search") {
+      listPage(0);
+      search.elements.name.focus();
+      return;
+    }
+    byId("scannerTitle").textContent = scanTitles[mode];
+    enableScannerAudio();
+    scanCode.focus();
+  });
+}
+
+function clearScanMessage() {
+  scanResult.textContent = "";
+  scanAlert.textContent = "";
+  scanAlert.hidden = true;
+}
+
+function medicalSound() {
+  if (scannerAudio?.state !== "running") return;
+  const start = scannerAudio.currentTime;
+  for (const offset of [0, 0.24]) {
+    const tone = scannerAudio.createOscillator();
+    const volume = scannerAudio.createGain();
+    const time = start + offset;
+    tone.frequency.value = 880;
+    volume.gain.setValueAtTime(0.18, time);
+    volume.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+    tone.connect(volume).connect(scannerAudio.destination);
+    tone.start(time);
+    tone.stop(time + 0.16);
+  }
+}
+
+function enableScannerAudio() {
+  // The browser can require a user gesture before playing scanner alerts.
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (Audio) {
+    try {
+      scannerAudio ??= new Audio();
+      scannerAudio.resume().catch(() => {});
+    } catch {
+      scannerAudio = undefined;
+    }
+  }
+}
+
+scanForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const session = token;
+  const mode = workMode;
+  if (!session || !scanTitles[mode] || scanPending) return;
+  clearScanMessage();
+  const match = badgePattern.exec(scanCode.value.trim());
+  scanCode.value = "";
+  if (!match) {
+    scanResult.textContent = "El código no corresponde a un gafete de VBS 2027.";
+    scanCode.focus();
+    return;
+  }
+
+  const id = match[1];
+  scanPending = true;
+  showMenu.disabled = true;
+  scanSubmit.disabled = true;
+  scanResult.textContent = "Procesando gafete…";
+  try {
+    const [entry] = await call("/rest/v1/rpc/vbs_admin_scan", { record_id: id, scan_mode: mode });
+    if (session !== token) return;
+    if (!entry) {
+      scanResult.textContent = "No se encontró una inscripción para este gafete.";
+      return;
+    }
+
+    if (entry.medical_alert) {
+      scanAlert.hidden = false;
+      scanAlert.textContent = "Alerta médica. Revisa la información médica en la hoja de registración.";
+      medicalSound();
+    }
+
+    const times = "Entrada: " + (formatTime(entry.entry_at) || "pendiente") +
+      " · Salida: " + (formatTime(entry.exit_at) || "pendiente");
+    if (mode === "record") {
+      scanResult.textContent = times;
+      await openRecord(id);
+    } else {
+      closeDetail();
+      const action = mode === "entry" ? "Entrada" : "Salida";
+      const confirmation = entry.recorded ? " registrada" : " ya registrada";
+      scanResult.textContent = entry.child_name + " · " + action + confirmation + " · " + times;
+    }
+  } catch (error) {
+    if (session !== token) return;
+    if (error.status === 401 || error.status === 403) {
+      showFailure(error);
+    } else {
+      scanResult.textContent = "No se pudo procesar el gafete. Vuelve a escanearlo.";
+    }
+  } finally {
+    scanPending = false;
+    showMenu.disabled = false;
+    scanSubmit.disabled = false;
+    if (session === token && byId("detail").hidden) scanCode.focus();
+  }
+});
