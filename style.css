@@ -1,0 +1,48 @@
+:root{color-scheme:light;font-family:system-ui,sans-serif;background:#f5eee0;color:#172942;--navy:#102543;--gold:#f6ce79}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:15px max(18px,calc((100vw - 900px)/2));background:var(--navy)}
+.top a{color:white;text-underline-offset:.22em;font-weight:650}
+main{max-width:900px;margin:auto;padding:22px 18px 42px}
+.hero{display:block;width:100%;border-radius:16px;box-shadow:0 10px 28px #17294230}
+h1,h2{line-height:1.13}
+h1{font-size:clamp(1.8rem,5vw,3.2rem);margin:26px 0 20px}
+h2{font-size:1.35rem;margin:0 0 16px}
+h1 span,h2 span{display:block;font-size:.65em;font-weight:600;color:#536173;margin-top:5px}
+section{padding:clamp(15px,4vw,28px);border:1px solid #d8c3a0;border-radius:14px;background:#fffdfa;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:13px}
+.grid + h2{margin-top:26px}
+label{display:block;font-weight:650}
+input:not([type=radio]),select{width:100%;margin-top:5px;padding:11px 10px;font:inherit;color:inherit;border:1px solid #9da5ae;border-radius:7px;background:white}
+fieldset{border:1px solid #c8b89a;border-radius:8px;padding:10px;margin:0 0 14px}
+fieldset label{display:inline-block;margin-right:16px}
+fieldset label.detail{display:block;margin:8px 0 0}
+legend{font-weight:680}
+section p{margin:8px 0;line-height:1.45}
+section p[lang=en]{color:#455770;margin-bottom:14px}
+button{background:var(--navy);color:white;padding:12px 18px;font:inherit;font-weight:750;border:0;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid #9b501c;outline-offset:3px}
+.notice{background:#fff0c9;padding:12px;border-radius:8px}
+#status{font-weight:650}
+.badge-preview{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.card{position:relative;width:min(100%,2.5in);aspect-ratio:780/1090;container-type:inline-size;overflow:hidden;border-radius:7%;color:#102543;text-align:center}
+.card > img{position:absolute;inset:0;width:100%;height:100%}
+.care{position:absolute;right:1%;top:1%;width:25%;height:13%;display:grid;place-content:center;color:white;font-size:5cqw;line-height:1}
+.care.special{background:#a7331a;border-radius:16%}
+.badge-fields{position:absolute;inset:43% 8% 21%;display:grid;grid-template-rows:minmax(0,1fr) auto auto;align-items:center;gap:3%;font-size:7cqw;line-height:.97}
+#badgeName{overflow-wrap:anywhere;line-height:1.04;text-transform:uppercase}
+#badgeAge{font-weight:750;font-size:5.5cqw}
+#badgeGroup{color:white;background:#183c69;border-radius:4px;padding:3%;font-size:5.5cqw}
+.badge-code{position:absolute;inset:34% 25% 30%;display:grid;align-content:center;justify-items:center;gap:5%;font-size:7cqw}
+#code{width:100%;height:auto;image-rendering:pixelated}
+.receipt-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+@page{size:letter portrait;margin:12mm}
+@media print{
+body,main,section{background:white;margin:0;padding:0;border:0}
+body.print-badge .top,body.print-badge main > :not(#receipt),#receipt h2,.receipt-actions{display:none!important}
+body.print-badge .badge-preview{display:block}
+body.print-badge .card{width:2.5in;height:auto;margin:0 auto;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body.print-badge .back{break-before:page}
+}
