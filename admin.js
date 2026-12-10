@@ -1,5 +1,8 @@
 const byId = (id) => document.getElementById(id);
 const login = byId("login");
+const loginEmail = byId("login-email");
+const loginPassword = byId("login-password");
+const loginSubmit = byId("login-submit");
 const search = byId("search");
 const status = byId("status");
 const config = window.RAV_VBS;
@@ -95,8 +98,7 @@ async function listPage(index) {
 
 login.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const button = login.querySelector("button");
-  button.disabled = true;
+  loginSubmit.disabled = true;
   try {
     if (!config?.supabaseUrl || !config.publishableKey) {
       status.textContent = "Falta la configuración de Supabase en config.js.";
@@ -104,8 +106,8 @@ login.addEventListener("submit", async (event) => {
     }
     status.textContent = "Verificando acceso…";
     const session = await call("/auth/v1/token?grant_type=password", {
-      email: login.elements.email.value.trim(),
-      password: login.elements.password.value
+      email: loginEmail.value.trim(),
+      password: loginPassword.value
     });
     token = session.access_token;
     expiration = setTimeout(() => resetSession("Vuelve a iniciar sesión."), Math.max(0, session.expires_in - 10) * 1000);
@@ -119,8 +121,8 @@ login.addEventListener("submit", async (event) => {
   } catch {
     resetSession("No se pudo iniciar sesión. Revisa el correo y la contraseña.");
   } finally {
-    login.elements.password.value = "";
-    button.disabled = false;
+    loginPassword.value = "";
+    loginSubmit.disabled = false;
   }
 });
 
@@ -236,4 +238,13 @@ async function openRecord(id) {
   } catch (error) {
     if (request === requestNumber) showFailure(error);
   }
+}
+
+if (config?.supabaseUrl && config.publishableKey) {
+  loginEmail.disabled = false;
+  loginPassword.disabled = false;
+  loginSubmit.disabled = false;
+  status.textContent = "";
+} else {
+  status.textContent = "Falta config.js o la conexión a Supabase. Abre admin.html desde la carpeta extraída.";
 }

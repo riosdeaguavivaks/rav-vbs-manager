@@ -14,11 +14,11 @@
 <header><a href="index.html">Ríos de Agua Viva</a><span>VBS 2027</span></header>
 <main>
 <h1>Registros de VBS</h1>
-<p id="status" role="status" aria-live="polite"></p>
-<form id="login">
-  <label>Correo <input name="email" type="email" autocomplete="username" required></label>
-  <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
-  <button type="submit">Iniciar sesión</button>
+<p id="status" role="status" aria-live="polite">Si el acceso está desactivado, extrae todo el ZIP y abre admin.html desde la carpeta extraída.</p>
+<form id="login" method="post">
+  <label>Correo <input id="login-email" type="email" disabled autocomplete="username" required></label>
+  <label>Contraseña <input id="login-password" type="password" disabled autocomplete="current-password" required></label>
+  <button id="login-submit" type="submit" disabled>Iniciar sesión</button>
 </form>
 <div id="panel" hidden>
   <div class="toolbar">
