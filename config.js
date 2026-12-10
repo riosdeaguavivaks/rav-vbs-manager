@@ -1,6 +1,6 @@
 window.RAV_VBS = {
-  supabaseUrl: "",
-  publishableKey: "",
+  supabaseUrl: "https://kwpyoewmfbvrrbgwivmr.supabase.co",
+  publishableKey: "sb_publishable_rGHSyL8NeORM9uksY-179w_5zQwD0ie",
   ageGroups: [
     { min: 4, max: 5, label: "Grupo 4–5" },
     { min: 6, max: 7, label: "Grupo 6–7" },
