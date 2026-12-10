@@ -11,6 +11,16 @@ El formulario conserva el nombre escrito del firmante y agrega una firma dibujad
 5. Ejecuta `actualizar-firmas.sql` en Supabase y usa de inmediato el formulario actualizado. Desde ese momento, la base exige las tres firmas manuscritas para registros nuevos; las copias locales con el formulario anterior deben actualizarse antes de recibir inscripciones. El SQL no modifica registros anteriores.
 6. Prueba con datos ficticios en los dispositivos que usarán en VBS. Completa las tres firmas, guarda, confirma el gafete y verifica las imágenes de firma en `admin.html`. Una cuenta que no está autorizada debe quedar fuera del panel.
 
+## Actualizar Google Sheets
+
+Si la pestaña **Inscripciones** ya muestra alergias, nombre del padre o tutor y teléfonos, la actualización ya está instalada. En caso contrario:
+
+1. En el SQL Editor del proyecto **RAV-VBS**, abre una consulta nueva, pega todo el contenido de `google-sheets/VBS-Sheets-datos-de-registro.sql` y ejecútalo. Conserva el token de sincronización existente.
+2. Abre la hoja **RAV VBS** desde la cuenta de la iglesia y entra a **Extensiones → Apps Script**. Sustituye todo `Code.gs` por el contenido de `google-sheets/VBS-Google-Sheets-datos-de-registro.gs` y guarda. Conserva `appsscript.json` y tus dos Script Properties.
+3. Ejecuta **sincronizarVbs**. Verifica que el registro ficticio ya existente muestre los campos de la primera página, padre o tutor y contacto de emergencia. Si ya estaba instalado el activador de cinco minutos, se conserva y usará el código nuevo.
+
+La sincronización completa los registros existentes por ID y conserva las columnas manuales. La hoja incluye información médica de menores. Mantén su acceso restringido al personal autorizado.
+
 ## Datos y acceso
 
 El panel consulta los registros completos solo después de que Supabase verifica la sesión y el permiso del usuario. La versión del texto de aceptación anterior se presenta junto al nombre firmado que consta en el registro. Las imágenes de firma solo existen para registros nuevos hechos con este formulario.
